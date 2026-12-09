@@ -131,10 +131,10 @@
   --color-dusk-blue: oklch(72% 0.08 255);
   --color-dusk-glow: oklch(86% 0.07 238);
   --color-dusk-ember: oklch(80% 0.08 245);
-  --color-band-paper: oklch(14% 0.022 262);
-  --color-band-ink: oklch(96% 0.008 245);
-  --color-band-muted: oklch(74% 0.024 248);
-  --color-band-rule: oklch(32% 0.03 260);
+  --color-band-paper: var(--color-field);
+  --color-band-ink: var(--color-field-ink);
+  --color-band-muted: var(--color-field-muted);
+  --color-band-rule: oklch(40% 0.07 262);
   --color-st-nueva: oklch(62% 0.12 45);
   --color-st-contactada: oklch(56% 0.1 250);
   --color-st-pagada: oklch(52% 0.11 150);
