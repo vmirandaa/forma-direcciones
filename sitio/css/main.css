@@ -1224,9 +1224,13 @@ legend {
 .pair {
   --pair-w: min(100%, clamp(320px, 52vw, 680px));
   width: var(--pair-w);
-  margin-left: calc((100% - var(--pair-w)) * var(--x, 0));
+  justify-self: start;
   display: grid;
   gap: var(--space-md);
+}
+
+.pair:nth-child(even) {
+  justify-self: end;
 }
 
 .pair--single {
@@ -1562,11 +1566,11 @@ legend {
     padding-left: var(--space-lg);
     border-left: var(--rule-hair) solid var(--color-rule);
   }
-  .pair, .pair--single {
+  .pair {
     --pair-w: 100%;
   }
   .pair--single {
-    --pair-w: min(100%, 420px);
+    --pair-w: min(100%, 360px);
   }
 }
 @media (max-width: 700px) {
@@ -1617,11 +1621,41 @@ legend {
     translate: 0 calc((1 - var(--pin, 0)) * 60px);
     pointer-events: none;
   }
-  .pair {
-    translate: 0 calc((0.5 - var(--p, 0.5)) * var(--speed, 0.6) * 220px);
+  .js .gallery {
+    height: calc(var(--n, 4) * 90svh + 100svh);
+    padding-block: 0;
   }
-  .pair-figure img {
-    translate: 0 calc((0.5 - var(--p, 0.5)) * 18px);
+  .js .gallery-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-lg);
+    padding-block: calc(var(--nav-height) + var(--space-xl)) var(--space-xl);
+  }
+  .js .pairs {
+    padding-top: 0;
+    align-items: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 700px) {
+  .js .gallery-sticky {
+    padding-bottom: calc(var(--space-3xl) + var(--space-sm));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .pair {
+    --t: calc(var(--pin, 0) * var(--n, 4) - var(--i, 0));
+    grid-area: 1/1;
+    opacity: clamp(0, min((var(--t) + 0.15) / 0.3 + var(--keep-in, 0), (1.15 - var(--t)) / 0.3 + var(--keep-out, 0)), 1);
+    translate: 0 calc((0.5 - clamp(-0.2, var(--t), 1.2)) * 90px);
+  }
+  .js .pair:first-child {
+    --keep-in: 9;
+  }
+  .js .pair:last-child {
+    --keep-out: 9;
   }
   .closing-light {
     translate: 0 calc((1 - var(--p, 1)) * 30%);

@@ -89,32 +89,33 @@
       </div>
     </section>
 
-    <!-- Galería en la banda clara: la foto real junto a su figura, y piezas del taller sueltas, moviéndose con el scroll.
+    <!-- Galería en la banda clara: la foto real junto a su figura, y piezas del taller sueltas. Al bajar, la sección
+         queda fija y las piezas se van fundiendo una tras otra, alternando izquierda y derecha (--pin, --i, --n).
          FOTOS PROVISORIAS: cuando haya fotos de estudio de figuras impresas, reemplázalas aquí (con su foto de origen si se tiene). -->
-    <section class="gallery" id="galeria" aria-labelledby="galeria-title">
-      <div class="container">
-        <div class="section-head section-head--split reveal" data-scroll>
+    <section class="gallery" id="galeria" aria-labelledby="galeria-title" data-pin style="--n: 4">
+      <div class="container gallery-sticky">
+        <div class="section-head section-head--split">
           <span class="section-num">02</span>
           <h2 id="galeria-title">Galería</h2>
           <p>Su foto y su figura al mismo tamaño, y piezas hechas en el taller.</p>
         </div>
         <ul class="pairs">
-          <li class="pair" data-scroll style="--x: 0; --speed: 0.5">
+          <li class="pair" style="--i: 0">
             <div class="pair-images">
               <figure><img src="assets/images/corgi-photo.webp" width="1280" height="1917" alt="La foto de un corgi de pie" loading="lazy" style="object-position: 50% 35%"><figcaption>Su foto</figcaption></figure>
               <figure class="pair-figure"><img src="assets/images/sample-figure.webp" width="900" height="1200" alt="La figura 3D hecha desde esa foto, en blanco" loading="lazy"><figcaption>Su figura</figcaption></figure>
             </div>
             <p class="pair-cap"><span class="pair-name">Desde su foto</span><span>Figura de muestra hecha con IA, en blanco</span></p>
           </li>
-          <li class="pair pair--single" data-scroll style="--x: 0.9; --speed: 1">
+          <li class="pair pair--single" style="--i: 1">
             <figure class="pair-images"><img src="assets/images/figura-bulldog-madera.webp" width="1024" height="1024" alt="Figura de un bulldog pintada color madera" loading="lazy"></figure>
             <p class="pair-cap"><span class="pair-name">Pintada</span><span>Figura con acabado color madera</span></p>
           </li>
-          <li class="pair pair--single" data-scroll style="--x: 0.2; --speed: 0.7">
+          <li class="pair pair--single" style="--i: 2">
             <figure class="pair-images"><img src="assets/images/anfora-gato-falco.webp" width="1200" height="896" alt="Ánfora con la figura de un gato y su nombre" loading="lazy"></figure>
             <p class="pair-cap"><span class="pair-name">Ánfora</span><span>Con un espacio para sus cenizas y su nombre</span></p>
           </li>
-          <li class="pair pair--single" data-scroll style="--x: 1; --speed: 0.4">
+          <li class="pair pair--single" style="--i: 3">
             <figure class="pair-images"><img src="assets/images/figura-gato-negro.webp" width="963" height="1200" alt="Figura de un gato pintada en negro" loading="lazy"></figure>
             <p class="pair-cap"><span class="pair-name">Pintada</span><span>Figura de un gato, en negro</span></p>
           </li>
