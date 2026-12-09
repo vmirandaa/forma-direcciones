@@ -1214,11 +1214,24 @@ legend {
   color: var(--color-band-muted);
 }
 
+.gallery-sticky {
+  position: relative;
+  isolation: isolate;
+}
+
 :root[data-mode=dark] .gallery {
   border-top: var(--rule-hair) solid var(--color-rule);
 }
-:root[data-mode=dark] .gallery-sticky {
-  background: radial-gradient(60% 45% at 50% 105%, color-mix(in oklab, var(--color-dusk-glow) 40%, transparent), transparent 72%), radial-gradient(100% 70% at 50% 120%, var(--color-dusk-blue), transparent 78%);
+:root[data-mode=dark] .gallery-sticky::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  z-index: -1;
+  width: 100vw;
+  translate: -50% 0;
+  pointer-events: none;
+  background: radial-gradient(55% 45% at 50% 92%, color-mix(in oklab, var(--color-dusk-glow) 38%, transparent), transparent 72%), radial-gradient(90% 65% at 50% 105%, var(--color-dusk-blue), transparent 78%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
 }
 :root[data-mode=dark] .pair-images img {
   box-shadow: 0 30px 60px -24px oklch(5% 0.02 262deg / 0.9);
