@@ -171,10 +171,10 @@
   --color-dusk-blue: oklch(42% 0.14 264);
   --color-dusk-glow: oklch(80% 0.11 238);
   --color-dusk-ember: oklch(64% 0.15 250);
-  --color-band-paper: oklch(97% 0.006 250);
-  --color-band-ink: oklch(25.5% 0.035 262);
-  --color-band-muted: oklch(48.5% 0.026 255);
-  --color-band-rule: oklch(88.5% 0.012 250);
+  --color-band-paper: oklch(14% 0.022 262);
+  --color-band-ink: oklch(96% 0.008 245);
+  --color-band-muted: oklch(72% 0.024 248);
+  --color-band-rule: oklch(29% 0.03 260);
   --color-st-nueva: oklch(76% 0.11 50);
   --color-st-contactada: oklch(76% 0.08 250);
   --color-st-pagada: oklch(78% 0.1 150);
@@ -1212,6 +1212,16 @@ legend {
 
 .gallery .section-num, .gallery .section-head--split p {
   color: var(--color-band-muted);
+}
+
+:root[data-mode=dark] .gallery {
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+:root[data-mode=dark] .gallery-sticky {
+  background: radial-gradient(60% 45% at 50% 105%, color-mix(in oklab, var(--color-dusk-glow) 40%, transparent), transparent 72%), radial-gradient(100% 70% at 50% 120%, var(--color-dusk-blue), transparent 78%);
+}
+:root[data-mode=dark] .pair-images img {
+  box-shadow: 0 30px 60px -24px oklch(5% 0.02 262deg / 0.9);
 }
 
 .pairs {
