@@ -27,6 +27,19 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --dur-micro: 160ms; --dur-short: 260ms;
 }
 
+/* Paleta azul de prueba (cinematografica.html?paleta=azul), sacada del logo de ejemplo "ED3D": azul marino y celeste.
+   Mismos papeles que arriba: noche azul marino, tinta blanca fría, luz celeste en vez de ámbar, botón celeste. */
+:root[data-paleta="azul"] {
+  --color-paper: oklch(14% 0.022 262); --color-paper-2: oklch(17.5% 0.026 262); --color-paper-3: oklch(22% 0.032 262);
+  --color-ink: oklch(96% 0.008 245); --color-ink-2: oklch(84% 0.018 245); --color-muted: oklch(68% 0.024 248);
+  --color-rule: oklch(29% 0.03 260);
+  --color-dusk-blue: oklch(42% 0.14 264); --color-dusk-amber: oklch(80% 0.11 238); --color-dusk-ember: oklch(64% 0.15 250);
+  --color-accent: oklch(82% 0.1 238); --color-accent-2: oklch(88% 0.075 238); --color-accent-ink: oklch(18% 0.035 262);
+  --color-focus: oklch(80% 0.14 238);
+  --color-light-paper: oklch(97% 0.006 250); --color-light-ink: oklch(25.5% 0.035 262); --color-light-muted: oklch(48.5% 0.026 255); --color-light-rule: oklch(88.5% 0.012 250);
+  --color-stage: oklch(20% 0.026 262);
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
 html { scroll-behavior: smooth; scrollbar-color: var(--color-muted) var(--color-paper); }

@@ -1,0 +1,65 @@
+// Reglas que comparten el navegador (creador, Mi pedido) y el servidor. Si cambias una, cambia en los dos lados.
+// El navegador las usa para avisar antes de enviar; el servidor las vuelve a revisar y es quien decide el precio final.
+
+// Fotos de la mascota: una en "Foto suelta" o hasta cuatro por ángulos (frente, costados y espalda).
+// El límite de peso es para la foto ya achicada por el navegador, que es la que se envía.
+export const MAX_PHOTOS = 4;
+export const MAX_PHOTO_MB = 5; // el navegador las deja en 4 MB o menos; con más, 4 subidas juntas ocupan mucha memoria
+export const MAX_PHOTO_BYTES = MAX_PHOTO_MB * 1024 * 1024;
+export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+// Precio en pesos chilenos: 22990 → $22.990.
+export function formatPrice(value) {
+  return '$' + Number(value).toLocaleString('es-CL');
+}
+export const SPECIES_LABELS = { perro: 'Perro', gato: 'Gato', otro: 'Otro animal' };
+
+// Estados de una reserva, en orden, con su nombre para mostrar.
+export const STATE_LABELS = {
+  nueva: 'Nueva',
+  contactada: 'Contactada',
+  pagada: 'Pagada',
+  enviada: 'Enviada',
+  cancelada: 'Cancelada'
+};
+export const ORDER_STATES = Object.keys(STATE_LABELS);
+// Estados que se avisan al cliente por correo. Los demás (nueva, contactada) no: el taller ya le escribe.
+export const STATUS_MAIL = ['pagada', 'enviada', 'cancelada'];
+
+// Ángulos de las fotos en "Por ángulos" (el nombre en inglés es el que entiende el servicio 3D).
+export const ANGLE_LABELS = { Front: 'Frente', Left: 'Costado izquierdo', Right: 'Costado derecho', Back: 'Espalda' };
+
+// La figura en pocas palabras: "2 × 8 cm, pintada".
+export function figureText(order) {
+  return (
+    (Number(order.quantity) > 1 ? order.quantity + ' × ' : '') +
+    order.measure +
+    (order.finish === 'pintada' ? ', pintada' : ', en blanco')
+  );
+}
+
+// Código de reserva: F- y ocho caracteres hexadecimales (F-ABCDEF12).
+export const ORDER_CODE = /^F-[0-9A-F]{8}$/;
+
+// Nombre grabado en la base.
+export const BASE_NAME_MAX = 24;
+
+// Cuántas figuras iguales se pueden pedir en una reserva (cantidadMaxima en data/catalog.json).
+export function maxQuantity(extras) {
+  return Number(extras?.cantidadMaxima) || 10;
+}
+
+// Una talla se ofrece pintada si data/catalog.json le pone un recargo ("pintada").
+export function canPaint(size) {
+  return Boolean(size && Number(size.pintada) > 0);
+}
+
+// Suma de los recargos de los extras elegidos (formato, estilo, base). Un extra que falta no suma.
+export function extrasPrice(items) {
+  return items.reduce((total, item) => total + (Number(item?.precio) || 0), 0);
+}
+
+// Precio de una figura: talla, más el recargo de pintarla si corresponde, más los extras.
+export function unitPrice(size, painted, items) {
+  return size.precio + (painted ? Number(size.pintada) : 0) + extrasPrice(items);
+}

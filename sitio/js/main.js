@@ -1,0 +1,235 @@
+import { loadCatalog } from './catalog.js';
+import { loadViewer, SAMPLE_WHITE, viewerMaterials, paintMaterials } from './viewer.js';
+import { canPaint, formatPrice } from './rules.js';
+import { el, PHONE_QUERY } from './dom.js';
+import { loadSite, whatsappLink, formatPhone } from './site.js';
+
+// WhatsApp en el pie de cada página, antes del correo, solo si el servidor tiene un número configurado.
+loadSite().then(({ phone }) => {
+  if (!phone) return;
+  for (const links of document.querySelectorAll('.footer-links')) {
+    const link = el(
+      'a',
+      { href: whatsappLink(phone), rel: 'noopener', target: '_blank' },
+      'WhatsApp ' + formatPhone(phone)
+    );
+    links.insertBefore(link, links.querySelector('a[href^="mailto:"]'));
+  }
+});
+
+const menuButton = document.querySelector('.menu-toggle');
+const nav = document.querySelector('.nav');
+const themeButton = document.querySelector('#theme-toggle');
+const themeLabel = document.querySelector('#theme-label');
+
+function setTheme(isDark, savePreference = false) {
+  // El sistema de colores lee el modo desde la raíz (:root[data-mode]).
+  document.documentElement.dataset.mode = isDark ? 'dark' : 'light';
+  // La barra del navegador en el celular toma el color de fondo del modo elegido.
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = isDark ? '#050912' : '#f4f6fa';
+  // Sin aria-pressed: la etiqueta dice a qué modo cambia, y "Modo claro, presionado" se leía al revés.
+  themeLabel.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+  if (savePreference) {
+    try {
+      localStorage.setItem('forma-theme', isDark ? 'dark' : 'light');
+    } catch {}
+  }
+}
+
+// Sin una elección guardada el sitio queda en oscuro (como js/theme-boot.js); el botón fija una preferencia.
+function savedTheme() {
+  try {
+    const saved = localStorage.getItem('forma-theme');
+    return saved === 'dark' || saved === 'light' ? saved : null;
+  } catch {
+    return null;
+  }
+}
+setTheme(savedTheme() !== 'light');
+themeButton.addEventListener('click', () => {
+  const nextIsDark = document.documentElement.dataset.mode !== 'dark';
+  if (document.startViewTransition) document.startViewTransition(() => setTheme(nextIsDark, true));
+  else setTheme(nextIsDark, true);
+});
+
+// Tallas de la portada: la misma figura dibujada a escala sobre cada precio, desde data/catalog.json.
+// La altura sale de la medida ("8 cm" → 8) relativa a la talla más grande, así que se actualiza sola.
+const sizeRow = document.querySelector('#size-row');
+if (sizeRow) {
+  loadCatalog()
+    .then((catalog) => {
+      const cms = catalog.tallas.map((size) => parseFloat(String(size.medida).replace(',', '.')) || 0);
+      const tallest = Math.max(...cms);
+      sizeRow.replaceChildren(
+        ...catalog.tallas.map((size, index) => {
+          const item = el(
+            'li',
+            { className: size.destacada ? 'size--featured' : '' },
+            el('img', {
+              className: 'size-figure',
+              src: 'assets/images/sample-figure.webp',
+              width: 900,
+              height: 1200,
+              alt: '',
+              loading: 'lazy'
+            }),
+            el('span', { className: 'size-cm' }, size.medida),
+            el('span', { className: 'size-price' }, formatPrice(size.precio)),
+            el(
+              'span',
+              { className: 'size-note' },
+              size.destacada
+                ? 'La más elegida'
+                : canPaint(size)
+                  ? 'Pintada, +' + formatPrice(size.pintada)
+                  : size.descripcion
+            )
+          );
+          item.style.setProperty('--scale', tallest ? cms[index] / tallest : 1);
+          return item;
+        })
+      );
+      const formats = (catalog.extras?.formatos || []).filter((format) => format.precio > 0);
+      const formatsLine = document.querySelector('#size-formats');
+      if (formatsLine && formats.length)
+        formatsLine.textContent =
+          'También como ' +
+          formats
+            .map((format) => format.nombre[0].toLowerCase() + format.nombre.slice(1))
+            .join(', ')
+            .replace(/, ([^,]*)$/, ' o $1') +
+          '.';
+      const shipping = document.querySelector('#shipping-note');
+      if (shipping) shipping.textContent = catalog.envio || '';
+    })
+    .catch(() => {
+      sizeRow.replaceChildren(
+        el(
+          'li',
+          { className: 'size-fallback' },
+          'No pudimos cargar los precios. ',
+          el('a', { href: 'mailto:hola@forma3d.cl' }, 'Escríbenos'),
+          ' y te los enviamos.'
+        )
+      );
+    });
+}
+
+function setMenu(open) {
+  nav.classList.toggle('open', open);
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+}
+menuButton.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+// Escape cierra el menú abierto y devuelve el foco al botón, como cualquier menú desplegable.
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !nav.classList.contains('open')) return;
+  setMenu(false);
+  menuButton.focus();
+});
+
+// Figura 3D de muestra en la portada. Si existe assets/models/sample-figure.glb se carga el visor y la figura gira
+// sobre la imagen fija (assets/images/figura-muestra.webp); si el modelo o el visor no cargan, queda esa imagen.
+const heroModelSlot = document.querySelector('#hero-model');
+if (heroModelSlot) {
+  // Sin visor o sin modelo (evento error) queda la imagen fija. 'eager': el espacio está oculto hasta que
+  // carga, así que con 'lazy' nunca empezaría.
+  loadViewer().catch(() => {});
+  const viewer = document.createElement('model-viewer');
+  viewer.setAttribute('src', 'assets/models/sample-figure.glb');
+  viewer.setAttribute('alt', 'Figura 3D de muestra, en blanco como se imprime');
+  viewer.setAttribute('loading', 'eager');
+  viewer.setAttribute('camera-controls', '');
+  viewer.setAttribute('disable-zoom', '');
+  viewer.setAttribute('disable-pan', '');
+  viewer.setAttribute('touch-action', 'pan-y');
+  viewer.setAttribute('interaction-prompt', 'none');
+  viewer.setAttribute('shadow-intensity', '0');
+  viewer.setAttribute('environment-image', 'neutral');
+  // Más luz que en el resto del sitio: en la portada oscura la figura tiene que verse blanca.
+  viewer.setAttribute('exposure', '1.15');
+  viewer.setAttribute('field-of-view', '24deg');
+  viewer.setAttribute('camera-orbit', '25deg 78deg auto');
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    viewer.setAttribute('auto-rotate', '');
+    viewer.setAttribute('rotation-per-second', '18deg');
+  }
+  viewer.addEventListener(
+    'load',
+    () => {
+      paintMaterials(viewerMaterials(viewer), true, SAMPLE_WHITE);
+      document.querySelector('.hero-stage').classList.add('has-figure');
+      const caption = document.querySelector('#hero-caption');
+      if (caption)
+        caption.textContent = 'Figura de muestra hecha con IA, en blanco como llega. Arrástrala para girarla.';
+    },
+    { once: true }
+  );
+  heroModelSlot.append(viewer);
+}
+
+// Movimiento con el scroll (portada): cada parte recibe su avance de 0 a 1 y el CSS decide qué mover.
+// --p: cuánto ha pasado por la pantalla ([data-scroll]). --pin: avance dentro de una escena fija ([data-pin]).
+// --page: avance de toda la página (la línea bajo la barra). Con "reducir movimiento" el CSS no usa estos valores.
+const flowing = [...document.querySelectorAll('[data-scroll]')];
+const pinned = [...document.querySelectorAll('[data-pin]')];
+if (flowing.length || pinned.length) {
+  const root = document.documentElement;
+  const clamp = (n) => Math.min(1, Math.max(0, n)).toFixed(4);
+  let scenesQueued = false;
+  const updateScenes = () => {
+    scenesQueued = false;
+    const vh = window.innerHeight;
+    for (const part of flowing) {
+      const box = part.getBoundingClientRect();
+      part.style.setProperty('--p', clamp((vh - box.top) / (vh + box.height)));
+    }
+    for (const part of pinned) {
+      const box = part.getBoundingClientRect();
+      part.style.setProperty('--pin', clamp(-box.top / Math.max(1, box.height - vh)));
+    }
+    root.style.setProperty('--page', clamp(window.scrollY / Math.max(1, root.scrollHeight - vh)));
+  };
+  const queueScenes = () => {
+    if (scenesQueued) return;
+    scenesQueued = true;
+    requestAnimationFrame(updateScenes);
+  };
+  window.addEventListener('scroll', queueScenes, { passive: true });
+  window.addEventListener('resize', queueScenes);
+  updateScenes();
+}
+
+// Botón fijo "Crear mi figura" en celular: se muestra una vez que el botón de la portada quedó atrás
+// y se esconde cuando hay otro botón para crear la figura a la vista (precios) o al llegar al pie.
+const stickyCta = document.querySelector('#sticky-cta');
+if (stickyCta) {
+  const stickyQuery = window.matchMedia(PHONE_QUERY);
+  const heroCta = document.querySelector('.hero-actions');
+  const otherCtas = [document.querySelector('.price-cta'), document.querySelector('.footer')].filter(Boolean);
+  const stickyLink = stickyCta.querySelector('a');
+  let stickyQueued = false;
+  const onScreen = (element) => {
+    const box = element.getBoundingClientRect();
+    return box.bottom > 0 && box.top < window.innerHeight;
+  };
+  const updateSticky = () => {
+    stickyQueued = false;
+    const show =
+      stickyQuery.matches && heroCta && heroCta.getBoundingClientRect().bottom < 0 && !otherCtas.some(onScreen);
+    stickyCta.classList.toggle('visible', show);
+    stickyCta.setAttribute('aria-hidden', String(!show));
+    stickyLink.tabIndex = show ? 0 : -1;
+  };
+  const queueSticky = () => {
+    if (stickyQueued) return;
+    stickyQueued = true;
+    window.setTimeout(updateSticky, 60);
+  };
+  window.addEventListener('scroll', queueSticky, { passive: true });
+  window.addEventListener('resize', queueSticky);
+  stickyQuery.addEventListener('change', queueSticky);
+  updateSticky();
+}

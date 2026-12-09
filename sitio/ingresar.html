@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Copia de vista previa del rediseño Cinematográfica (sin servidor): no se indexa. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#050912">
+  <meta name="description" content="Sigue el estado de tu figura con el código de tu reserva.">
+  <title>Mi pedido | FORMA</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body id="top" class="studio-page cuenta-page">
+  <!-- Aplica el modo oscuro antes de dibujar la página, para que no se vea un destello claro al abrirla (js/main.js lo mantiene después). -->
+  <script src="js/theme-boot.js"></script>
+  <header class="header">
+    <div class="container header-inner">
+      <a class="wordmark" href="index.html" aria-label="FORMA, inicio"><span class="brand-symbol" aria-hidden="true">F</span>FORMA<span class="wordmark-dot">.</span></a>
+      <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menú</button>
+      <nav class="nav" aria-label="Principal">
+        <a href="index.html#como-funciona">Cómo funciona</a>
+        <a href="index.html#precios">Tamaños y precios</a>
+        <button class="theme-toggle" id="theme-toggle" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg><span id="theme-label">Modo oscuro</span></button>
+        <a href="crear.html" class="nav-cta">Crear mi figura</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="account-main">
+    <div class="container account-layout">
+      <section class="account-hero">
+        <h1>Sigue tu figura, paso a paso.</h1>
+        <p class="lead">Escribe el código de tu reserva y el correo con que la hiciste para ver en qué etapa está.</p>
+      </section>
+
+      <div class="account-body">
+        <section class="account-panel" id="panel-customer">
+          <form class="account-card account-form" id="tracking-form" novalidate>
+            <h2>Busca tu reserva</h2>
+            <p>El código viene en el correo de confirmación y empieza con F-.</p>
+            <div class="field-block">
+              <label for="tracking-code">Código de reserva</label>
+              <input id="tracking-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="F-0A1B2C3D" required>
+            </div>
+            <div class="field-block">
+              <label for="tracking-email">Correo</label>
+              <input id="tracking-email" type="email" autocomplete="email" maxlength="120" placeholder="nombre@correo.cl" required>
+            </div>
+            <button class="button button-dark" type="submit">Ver mi pedido</button>
+            <p class="account-message" id="tracking-message" role="status" aria-live="polite"></p>
+          </form>
+
+          <section class="account-card tracking" id="tracking-result" hidden aria-labelledby="tracking-title">
+            <div class="tracking-head">
+              <h2 id="tracking-title" tabindex="-1"></h2>
+              <p id="tracking-date"></p>
+            </div>
+            <p class="tracking-cancelled" id="tracking-cancelled" hidden>Esta reserva fue cancelada. Si crees que es un error, escríbenos.</p>
+            <ol class="tracking-steps" id="tracking-steps"></ol>
+            <p class="tracking-updated" id="tracking-updated"></p>
+            <dl class="tracking-details" id="tracking-details"></dl>
+            <div class="tracking-figure" id="tracking-figure" hidden>
+              <button class="button button-light" id="tracking-view-figure" type="button">Ver su figura en 3D</button>
+              <div class="tracking-viewer" id="tracking-viewer" tabindex="-1" hidden></div>
+              <p class="account-message" id="tracking-figure-message" role="status" aria-live="polite"></p>
+            </div>
+            <p class="tracking-help">¿Dudas sobre tu pedido? <a id="tracking-contact" href="mailto:hola@forma3d.cl">Escríbenos</a><span id="tracking-whatsapp" hidden> o <a href="#" rel="noopener" target="_blank">háblanos por WhatsApp</a></span> con tu código.</p>
+            <button class="account-another" id="tracking-another" type="button">Buscar otra reserva</button>
+          </section>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer footer-compact">
+    <div class="container footer-inner">
+      <div>
+        <a class="wordmark" href="index.html" aria-label="FORMA, inicio"><span class="brand-symbol" aria-hidden="true">F</span>FORMA<span class="wordmark-dot">.</span></a>
+        <p class="footer-line">Figuras 3D de mascotas, desde su foto.</p>
+      </div>
+      <nav class="footer-links" aria-label="Pie de página">
+        <a href="index.html">Inicio</a>
+        <a href="crear.html">Crear mi figura</a>
+        <a href="terminos.html">Términos</a>
+        <a href="privacidad.html">Privacidad</a>
+        <a href="mailto:hola@forma3d.cl">hola@forma3d.cl</a>
+        <a href="#top">Volver arriba</a>
+      </nav>
+      <div class="footer-legal"><small>© 2026 FORMA, figuras 3D de mascotas hechas a pedido</small></div>
+    </div>
+  </footer>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/account.js"></script>
+</body>
+</html>
